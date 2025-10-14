@@ -1,0 +1,35 @@
+# LangChain e LLMs
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-anthropic>=0.1.0
+langchain-core>=0.1.0
+
+# MCP (Model Context Protocol)
+mcp>=0.1.0
+
+# Core
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# CLI
+click>=8.1.0
+rich>=13.0.0
+
+# Logging
+structlog>=23.0.0
+
+# File Operations
+gitpython>=3.1.0
+watchdog>=3.0.0
+
+# API/Web (para futuro)
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# Database (para histórico)
+sqlalchemy>=2.0.0
+
+# Development
+black>=23.0.0
+ruff>=0.1.0
+PyGithub>=2.1.0
