@@ -12,7 +12,7 @@ from rich.progress import Progress, SpinnerColumn, TextColumn
 from src.core.config import get_config
 from src.core.logger import setup_logging, get_logger
 from src.agents.autonomous_agent import create_agent
-from src.agents.github_issue_agent import create_github_issue_agent
+from src.agents.remote_github_agent import create_remote_github_agent
 
 console = Console()
 logger = get_logger(__name__)
@@ -167,12 +167,16 @@ def solve_issue(ctx, issue_url, no_pr, provider, model, github_token):
         token = github_token or config.github.token
 
         if not token:
-            console.print("[red]✗ GitHub token não configurado. Use --github-token ou configure GITHUB__TOKEN no .env[/]")
+            console.print("[red]✗ GitHub token não configurado.[/]")
+            console.print("\n[yellow]Configure de uma das formas:[/]")
+            console.print("  1. Use --github-token TOKEN")
+            console.print("  2. Configure GITHUB__TOKEN no .env")
+            console.print("  3. Use GITHUB_TOKEN como variável de ambiente")
             return
 
-        agent = create_github_issue_agent(
+        # Usar o NOVO agente remoto que trabalha 100% via GitHub API
+        agent = create_remote_github_agent(
             github_token=token,
-            repo_path=Path.cwd(),
             provider=provider,
             model=model,
         )
@@ -195,15 +199,20 @@ def solve_issue(ctx, issue_url, no_pr, provider, model, github_token):
         if result["success"]:
             console.print(f"\n[green]✓ Issue resolvida com sucesso![/]")
 
+            console.print(f"\n[bold]Branch criada:[/] {result.get('branch', 'N/A')}")
+
             if result.get("pull_request"):
                 pr = result["pull_request"]
-                console.print(f"\n[bold]Pull Request criado:[/]")
+                console.print(f"\n[bold green]Pull Request criado:[/]")
                 console.print(f"  • Número: #{pr['number']}")
                 console.print(f"  • URL: {pr['url']}")
                 console.print(f"  • Título: {pr['title']}")
 
-            console.print(f"\n[bold]Resultado da execução:[/]")
+            console.print(f"\n[bold]Arquivos criados/modificados:[/]")
             console.print(result["execution_result"])
+
+            console.print(f"\n[bold cyan]🎉 Tudo pronto![/]")
+            console.print(f"Acesse o PR para review: {pr['url'] if result.get('pull_request') else 'N/A'}")
         else:
             console.print(f"\n[red]✗ Erro ao resolver issue[/]")
             console.print(f"\n[bold]Erro:[/]\n{result.get('error', 'Erro desconhecido')}")
